@@ -1,0 +1,1 @@
+For coding guidelines, please refer to the [Development guidelines](https://github.com/aztfmod/terraform-azurerm-caf/blob/master/documentation/conventions.md)
