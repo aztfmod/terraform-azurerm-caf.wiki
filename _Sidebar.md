@@ -24,3 +24,4 @@ Contributing
       - [Add the azurecaf_name](https://github.com/aztfmod/terraform-azurerm-caf/wiki/Add-azurecaf-name)
       - [Add the examples to the CI](https://github.com/aztfmod/terraform-azurerm-caf/wiki/Add-Examples-to-CI)
       - [Document the example](https://github.com/aztfmod/terraform-azurerm-caf/wiki/Document-the-Example)
+  - [Frequently encountered errors and fixes](https://github.com/aztfmod/terraform-azurerm-caf/wiki/Frequently-Encountered-Errors)

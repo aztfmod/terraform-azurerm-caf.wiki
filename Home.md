@@ -13,6 +13,7 @@ For pull requests:
 3. [General design patterns](https://github.com/aztfmod/terraform-azurerm-caf/wiki/General-Design-Patterns)
 4. [Specific design patterns](https://github.com/aztfmod/terraform-azurerm-caf/wiki/Specific-Design-Patterns)
 5. [Example of how to add a module](https://github.com/aztfmod/terraform-azurerm-caf/wiki/Case-Study-Adding-Consumption-Budgets)
+6. [Frequently encountered errors and fixes](https://github.com/aztfmod/terraform-azurerm-caf/wiki/Frequently-Encountered-Errors)
 
 Most contributions require you to agree to a Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
 
