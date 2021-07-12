@@ -60,3 +60,11 @@ locals.combined_objects.tf
 locals.tf
 
 - Its values are directly injected from `examples/module.tf`
+
+Putting them together, the diagram below illustrates the flow of variables from the `configuration.tfvars` file to the file containing the resource declaration.
+
+![](https://user-images.githubusercontent.com/31919569/125225803-735f5780-e302-11eb-9d5e-ee456b253a06.png)
+
+For outputs, the diagram below illustrates the flow of outputs from the file containing the resource declaration to the `locals.combined_objects.tf`. The outputs are important especially if they are needed in other modules.
+
+![](https://user-images.githubusercontent.com/31919569/125227171-f5e91680-e304-11eb-9eaa-e0d124be4dc6.png)
