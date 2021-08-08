@@ -15,81 +15,55 @@ First, understand the attributes provided by the `resource_groups` object. These
 4. rbac_id
 5. id
 
-Now, several possible patterns emerge depending on the number of attributes that the module needs to reference
+## Referencing attributes from the `resource_groups` object
 
-## Reference one attribute
+For example, a module may require any combination of the `id`, `tags`, `location`, and `name` attributes. We opt to destructure the combined objects at the resource level. Example:
 
-For example, if a module requires only the attribute `name` and maps it to `resource_group_name`, then we opt to destructure the combined objects at the module level. Example:
-
-```terraform
-module "example" {
-  source   = "./modules/some_module/example"
-  for_each = local.some_module.example
-  name     = each.value.name
-
-  resource_group_name = local.combined_objects_resource_groups[try(each.value.lz_key, local.client_config.landingzone_key)][each.value.resource_group_key].name
-}
-```
-
-Then in the `modules` directory, for that specific resource, create a `variables.tf` that expects this `resource_group_name`
-
-```terraform
-variable "resource_group_name" {
-  description = "Name of the existing resource group to deploy the virtual machine"
-}
-```
-
-Then this variable is easily referenced in the resource's `.tf` file
-
-```terraform
-resource_group_name   = var.resource_group_name
-```
-
-## Reference multiple attributes
-
-For example, a module may require the `tags`, `location`, and `name` attribute. In this case, we opt to destructure the combined ibjects at the resource level. Example:
+At the root level, pass in the entire combined object for resource groups
 
 ```terraform
 module "example" {
   source   = "./modules/some_module/example"
   for_each = local.some_module.example
-  name     = each.value.name
 
-  resource_group = local.combined_objects_resource_groups[try(each.value.lz_key, local.client_config.landingzone_key)][each.value.resource_group_key]
+  client_config   = local.client_config
+  global_settings = local.global_settings
+  name            = each.value.name
+  resource_groups = local.combined_objects_resource_groups
+  settings        = each.value
 }
 ```
 
-Then in the `modules` directory, for that specific resource, create a `variables.tf` that expects this `resource_group` object
+Then in the `modules` directory, for that specific resource, create a `variables.tf` that expects this `resource_groups` object
 
 ```terraform
-variable "resource_group" {
+variable "resource_groups" {
 }
 ```
 
 Then destructure this variable in the resource's `.tf` file
 
 ```terraform
-resource_group_name   = var.resource_group.name
+resource_group_name = try(
+  var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group.key].name,
+  var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group.key].name,
+  var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group_key].name,
+  var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group_key].name,
+  null,
+)
+
+location = try(
+  var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group.key].location,
+  var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group.key].location,
+  var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group_key].location,
+  var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group_key].location,
+  null,
+)
 ```
-
-Note: There could be cases where we want to resolve the landing zone key within the resource itself (for example if certain resources use a specified lz_key rather than the common one). For this use case, the module level will look like:
-
-```terraform
-module "example" {
-  source   = "./modules/some_module/example"
-  for_each = local.some_module.example
-  name     = each.value.name
-
-  resource_groups = local.combined_objects_resource_groups
-  # inject the lz_key here
-}
-```
-
-Then within the resource, destructure similar to how it was done at the module level but now do it at the resource level.
 
 # Background <a name="Background"></a>
 
-We use the `combined_objects_resource_groups` to illustrate this.
+We use the `combined_objects_resource_groups` to illustrate how the local state is combined with the remote state to create the combined object.
 
 ## locals.combined_objects.tf
 
@@ -118,7 +92,7 @@ locals {
 
 ## variables.tf
 
-The remote objects is initialized here. This is how `locals.combined_objects.tf` can reference the local resource groups by using `var.remote_objects.resource_groups`. This variable has its values injected behind the scenes by the `caf_launchpad` or landing zone.
+The remote objects is initialized here. This is how `locals.combined_objects.tf` can reference the remote resource groups by using `var.remote_objects.resource_groups`. This variable has its values injected behind the scenes by the `caf_launchpad` or landing zone.
 
 ```terraform
 variable "remote_objects" {
