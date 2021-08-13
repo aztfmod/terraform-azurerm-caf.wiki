@@ -5,6 +5,7 @@ It is advisable to first create the directories and files for the new module bef
 3. [Add Examples](#examples)
 4. [Connect the files](#connections)
 5. [Implement the resource with the required attributes](#resource)
+6. [Integrate the output with the local combined object](#integrate)
 
 # Directory structure <a name="dir"></a>
 
@@ -220,5 +221,27 @@ output.tf
 output "id" {
   description = "The ID of the Resource Group Consumption Budget"
   value       = azurerm_consumption_budget_resource_group.this.id
+}
+```
+
+# Integrate the `output` with the `locals.combined_objects.tf` <a name="integrate"></a>
+
+With the output exported from the `modules` directory, export it at the root level as well.
+
+consumption_budgets.tf
+
+```terraform
+output "consumption_budgets_resource_groups" {
+  value = module.consumption_budgets_resource_groups
+}
+```
+
+With that exported, integrate it with `locals.combined_objects.tf`
+
+locals.combined_objects.tf
+
+```terraform
+locals {
+  combined_objects_consumption_budgets_resource_groups = merge(tomap({ (local.client_config.landingzone_key) = module.consumption_budgets_resource_groups }), try(var.remote_objects.consumption_budgets_resource_groups, {}))
 }
 ```
