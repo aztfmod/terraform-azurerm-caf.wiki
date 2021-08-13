@@ -39,6 +39,14 @@ output "monitor_action_groups" {
 }
 ```
 
+Once exported, integrate it with the `locals.combined_objects.tf` file.
+
+```terraform
+locals {
+  combined_objects_monitor_action_groups = merge(tomap({ (local.client_config.landingzone_key) = module.monitor_action_groups }), try(var.remote_objects.monitor_action_groups, {}))
+}
+```
+
 # Integrate with consumption budgets <a name="Integrate"></a>
 
 **examples**
@@ -85,8 +93,9 @@ consumption_budgets = {
     notifications = {
       contact_group = {
         enabled   = true
-        threshold = 90.0
+        threshold = 85.0
         operator  = "EqualTo"
+        # lz_key    = "examples"
         contact_groups_keys = [
           "resource_group_alerts",
         ]
@@ -119,7 +128,7 @@ consumption_budgets = {
 
 **root**
 
-Back at the root level, in the previous section, the `monitor_action_group` id was exported, this can be imported in the consumption budgets
+Back at the root level, in the previous section, the `monitor_action_group` id was exported as a `monitor_action_groups` object. This in turn was integrated into the local `combined_objects`. In `consumption_budgets.tf`, reference the `monitor_action_group` from `locals.combined_objects_monitor_action_groups` as shown below:
 
 consumption_budgets.tf
 
@@ -128,9 +137,12 @@ module "consumption_budgets_resource_groups" {
   source = "./modules/consumption_budget/resource_group"
   # truncated
 
-  monitor_action_groups = try(module.monitor_action_groups, {})
+  local_combined_resources = {
+    monitor_action_groups = local.combined_objects_monitor_action_groups,
+  }
   # truncated
-  settings = each.value
+  client_config   = local.client_config
+  settings        = each.value
 }
 ```
 
@@ -141,8 +153,8 @@ module "consumption_budgets_resource_groups" {
 With this new variable, add it to `variables.tf`
 
 ```terraform
-variable "monitor_action_groups" {
-  description = "Map of monitor action group keys to monitor action groups group ids"
+variable "local_combined_resources" {
+  description = "object of local combined resources"
 }
 ```
 
@@ -160,7 +172,7 @@ resource "azurerm_consumption_budget_resource_group" "this" {
 
       contact_emails = try(notification.value.contact_emails, [])
       contact_groups = try(notification.value.contact_groups, try(flatten([
-        for key, value in var.monitor_action_groups : value.id
+        for key, value in var.local_combined_resources["monitor_action_groups"][try(notification.value.lz_key, var.client_config.landingzone_key)] : value.id
         if contains(notification.value.contact_groups_keys, key)
         ]), [])
       )
@@ -171,7 +183,8 @@ resource "azurerm_consumption_budget_resource_group" "this" {
 }
 ```
 
-- Similar to the resource group pattern, it iterates through the `monitor_action_groups` and extracts the value that has a corresponding `key` that is part of the list of keys that was declared in `configuration.tfvars` and is referenced as `notification.value.contact_groups_keys` in this file. The `id` can then be extracted from this value.
+- Extract the `monitor_action_groups` groups from the `local_combined_resources` object by using `var.local_combined_resources["monitor_action_groups"]`
+- Similar to the resource group pattern, the `for` iterates through the `monitor_action_groups` and extracts the value that has a corresponding `key` that is part of the list of keys that was declared in `configuration.tfvars` and is referenced as `notification.value.contact_groups_keys` in this file. The `id` can then be extracted from this value.
 
 # Commands to test implementation <a name="commands"></a>
 
