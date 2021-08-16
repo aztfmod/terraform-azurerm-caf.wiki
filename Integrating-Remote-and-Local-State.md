@@ -41,23 +41,20 @@ variable "resource_groups" {
 }
 ```
 
-Then destructure this variable in the resource's `.tf` file
+Then destructure this variable in the resource's `.tf` file. In the example below, the `resource_group_name` and `location` are extracted from `var.resource_groups`
 
 ```terraform
-resource_group_name = try(
-  var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group.key].name,
-  var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group.key].name,
-  var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group_key].name,
-  var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group_key].name,
-  null,
+resource_group_name = coalesce(
+  try(var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group.key].name, null),
+  try(var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group.key].name, null),
+  try(var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group_key].name, null),
+  try(var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group_key].name, null),
 )
-
-location = try(
-  var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group.key].location,
-  var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group.key].location,
-  var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group_key].location,
-  var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group_key].location,
-  null,
+location = coalesce(
+  try(var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group.key].location, null),
+  try(var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group.key].location, null),
+  try(var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group_key].location, null),
+  try(var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group_key].location, null),
 )
 ```
 
