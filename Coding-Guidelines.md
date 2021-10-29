@@ -303,3 +303,40 @@ Please refer to the unit and integration testing reference article: https://gith
 New modules must implement the automation of integration testing using GitHub actions and deploying the examples in an Azure test subscription.
 
 [Back to summary](https://github.com/aztfmod/terraform-azurerm-caf/blob/master/README.md)
+
+### Resource Blocks
+Everytime declaring a resource such as resource_group_name or keykevault_id, define a block of the object containing it's base property such as name or id and the resource key with the lz_key as an optional parameter.
+
+Example 1:
+```hcl
+    resource_group = {
+      key = "rg1"
+      #lz_key = ""
+      #name = ""
+    }
+```
+Example root file 1:
+```hcl
+  resource_group_name = coalesce(
+    try(local.combined_objects_resource_groups[each.value.resource_group.lz_key][each.value.resource_group.key].name, null),
+    try(local.combined_objects_resource_groups[local.client_config.landingzone_key][each.value.resource_group.key].name, null),
+    try(each.value.resource_group.name, null)
+  )
+```
+
+Example 2:
+```hcl
+    data_factory = {
+      key = "df1"
+      #lz_key = ""
+      #name = ""
+    }
+```
+
+Example root file 2:
+```hcl
+  data_factory_name = coalesce(
+    try(local.combined_objects_data_factory[try(each.value.data_factory.lz_key, local.client_config.landingzone_key)][each.value.data_factory.key].name, null),
+    try(each.value.data_factory.name, null)
+  )
+```
