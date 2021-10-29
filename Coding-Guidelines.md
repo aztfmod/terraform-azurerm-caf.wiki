@@ -336,7 +336,8 @@ Example 2:
 Example root file 2:
 ```hcl
   data_factory_name = coalesce(
-    try(local.combined_objects_data_factory[try(each.value.data_factory.lz_key, local.client_config.landingzone_key)][each.value.data_factory.key].name, null),
+    try(local.combined_objects_data_factory[each.value.data_factory.lz_key][each.value.data_factory.key].name, null),
+    try(local.combined_objects_data_factory[local.client_config.landingzone_key][each.value.data_factory.key].name, null),
     try(each.value.data_factory.name, null)
   )
 ```
