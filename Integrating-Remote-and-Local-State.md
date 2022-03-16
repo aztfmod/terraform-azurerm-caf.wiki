@@ -5,7 +5,7 @@ The file that is responsible for merging the local and remote state is `locals.c
 
 # Application <a name="Application"></a>
 
-This seciton covers the pattern on how to use the combined_object in the module.
+This section covers the pattern on how to use the combined_object in the module.
 
 First, understand the attributes provided by the `resource_groups` object. These attributes are:
 
