@@ -53,7 +53,7 @@ resource_group_name = can(each.value.resource_group.name) || can(each.value.reso
 
 
 ## **DO NOT USE!!!**
-__ The following example is an anti-pattern that causes resources to be redeployed when a resource of the same type is added or removed. 
+_The following example is an anti-pattern that causes resources to be redeployed when a resource of the same type is added or removed. _
 ```terraform
 resource_group_name = coalesce(
   try(var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group.key].name, null),
