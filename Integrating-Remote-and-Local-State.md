@@ -44,6 +44,16 @@ variable "resource_groups" {
 Then destructure this variable in the resource's `.tf` file. In the example below, the `resource_group_name` and `location` are extracted from `var.resource_groups`
 
 ```terraform
+location = can(local.global_settings.regions[each.value.region]) ? local.global_settings.regions[each.value.region] : local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group.key, each.value.resource_group_key)].location
+
+resource_group_name = can(each.value.resource_group.name) || can(each.value.resource_group_name) ? try(each.value.resource_group.name, each.value.resource_group_name) : local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group_key, each.value.resource_group.key)].name
+```
+
+
+
+##The following example is an anti-pattern that causes resources to be redeployed when a resource of the same type is added or removed. 
+##DO NOT USE!!!
+```terraform
 resource_group_name = coalesce(
   try(var.resource_groups[var.settings.resource_group.lz_key][var.settings.resource_group.key].name, null),
   try(var.resource_groups[var.client_config.landingzone_key][var.settings.resource_group.key].name, null),
